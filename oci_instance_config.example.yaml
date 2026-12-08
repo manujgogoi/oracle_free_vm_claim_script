@@ -1,0 +1,69 @@
+# OCI Always Free VM.Standard.A1.Flex Instance Configuration
+# Copy this file to oci_instance_config.yaml and replace the example OCIDs/paths.
+
+auth:
+  mode: config_file          # "config_file", "direct" (no ~/.oci/config needed), or "instance_principal"
+  config_file: ~/.oci/config
+  profile: DEFAULT
+  # Optional direct credentials (used when mode is "direct", or as fallback if ~/.oci/config is absent;
+  # can also be supplied via OCI_USER, OCI_TENANCY, OCI_FINGERPRINT, OCI_REGION, OCI_KEY_FILE / OCI_KEY_CONTENT):
+  user: null
+  tenancy: null
+  fingerprint: null
+  region: null
+  key_file: null
+  key_content: null
+  pass_phrase: null
+
+instance:
+  compartment_id: ocid1.compartment.oc1..example
+  availability_domain: Uocm:US-ASHBURN-AD-1
+  display_name: always-free-a1-vm
+  fault_domain: null         # Leave null unless a specific fault domain is required
+  enforce_always_free: true  # Strictly enforce Always Free VM.Standard.A1.Flex (4 OCPUs, 12-24 GB) & storage limits
+  skip_if_exists: true       # Avoid duplicate launch if an active instance with display_name exists
+  wait_for_running: true     # Wait until lifecycle_state == RUNNING and print assigned IPs
+
+image:
+  image_id: null                       # Optional OCID; null auto-selects latest Oracle Linux image for VM.Standard.A1.Flex
+  operating_system: Oracle Linux       # Enforced OS (set null or pass --allow-any-os to allow other OSes)
+  operating_system_version: null       # Optional major version e.g. "9" or "8" (null = latest)
+  exclude_specialized: true            # Prefer standard Oracle Linux over Minimal/OKE/GPU variants
+  boot_volume_size_in_gbs: 50          # Always Free allows 47..200 GB (200 GB total pool across all volumes)
+  boot_volume_vpus_per_gb: null        # Keep null (or 10) for Always Free Balanced performance
+
+shape:
+  name: VM.Standard.A1.Flex            # Strictly enforced Always Free shape
+  ocpus: 4.0                           # Kept at 4.0 OCPUs (Always Free cap)
+  memory_in_gbs: 24.0                  # Allowed range: 12.0 to 24.0 GB (defaults to 24.0)
+  memory_fallback_gbs: []              # Optional ordered list within 12..24 GB on capacity errors, e.g. [24.0, 16.0, 12.0]
+  baseline_ocpu_utilization: null
+
+network:
+  vcn_id: ocid1.vcn.oc1..example
+  subnet_id: null                      # Optional if vcn_id has a single subnet (or specify subnet_display_name)
+  subnet_display_name: null            # Optional filter when resolving subnet from vcn_id
+  assign_public_ip: true
+  nsg_ids: []
+
+access:
+  ssh_public_key_file: ~/.ssh/id_ed25519.pub
+  ssh_authorized_keys: null            # Alternative inline public key string
+  auto_generate_ssh_key: false         # Set true to auto-generate Ed25519 key pair if missing (or run --setup-ssh)
+  user_data_file: null                 # Optional cloud-init script path
+
+retry:
+  interval_seconds: 60
+  max_retries: 0                       # 0 or null = retry indefinitely until created
+  jitter_seconds: 0                    # Optional random jitter (0 = exact interval)
+
+logging:
+  level: INFO
+  file: ./oci_launch.log               # Human-readable log of every attempt & result (set null to disable)
+  attempts_file: ./oci_attempts.jsonl  # Structured JSONL log per attempt (set null to disable)
+
+telegram:
+  enabled: true                        # Notifies on instance creation success only (time + status)
+  bot_token: null                      # Or set TELEGRAM_BOT_TOKEN env var (env overrides YAML)
+  chat_id: null                        # Or set TELEGRAM_CHAT_ID env var (env overrides YAML)
+  timeout_seconds: 15

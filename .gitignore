@@ -1,0 +1,19 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local environment & personal configuration
+.env
+.env.*
+oci_instance_config.yaml
+
+# Runtime logs & attempt history
+*.log
+*.jsonl
